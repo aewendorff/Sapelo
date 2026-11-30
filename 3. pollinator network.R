@@ -1,5 +1,5 @@
 #####################################
-### 04 Plant-pollinator networks  ###
+### 03 Plant-pollinator networks  ###
 #####################################
 # Exploratory. One network for all sites together, and one per site
 # (the two transects at each site pooled). Ideas from "Visualising

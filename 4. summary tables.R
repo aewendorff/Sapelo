@@ -1,6 +1,6 @@
-#####################################
-### 05 Summary tables             ###
-#####################################
+#########################
+### 04 Summary tables ###
+#########################
 # Descriptive tables (no models). Saved as .csv files in the "tables" folder.
 # Needs pollinator_objects.RData (made by 01_pollinator_data.R)
 
