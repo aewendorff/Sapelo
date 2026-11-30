@@ -10,6 +10,9 @@ library(emmeans)
 library(glmmTMB)
 
 # Load Data
+# file is just the file name (a text string); read_excel() opens it below.
+# (read_xlsx("Datasheet.xlsx") read the first sheet into a table, which caused
+#  "Error: `path` must be a string" when it was passed to read_excel())
 file <- "Datasheet.xlsx"
 
 
@@ -161,13 +164,13 @@ micro_long %>% filter(type == "live plant") %>%
 # Micro: Does richness differ between sites? -----------------------------------
 # Quadrats are not independent, so they are a random effect in transects
 # Anova isn't as good as GLM because of count data and lack of independence
-  # running a one-way anova with the 2 values per site has very little power
+# running a one-way anova with the 2 values per site has very little power
 
 # Species richness per quadrat (count -> Poisson)
 m_rich <- glmmTMB(richness ~ site + (1 | transect), 
                   family = poisson, 
                   data = quads)
-    # testing site as the independent variable, 1|transect is a random effect
+# testing site as the independent variable, 1|transect is a random effect
 
 # Flowering-plant richness per quadrat
 m_frich <- glmmTMB(flower_rich ~ site + (1 | transect), 
@@ -178,7 +181,7 @@ m_frich <- glmmTMB(flower_rich ~ site + (1 | transect),
 m_sand <- glmmTMB(bare_sand / 100 ~ site + (1 | transect), 
                   family = ordbeta, 
                   data = quads)
-    # uses ordbeta because it is a 0 to 100 value
+# uses ordbeta because it is a 0 to 100 value
 
 # Flowering-plant % cover
 m_fcov <- glmmTMB(flower_cover / 100 ~ site + (1 | transect), 
@@ -199,7 +202,7 @@ macro_long <- read_excel(file, sheet = "macro floral", col_types = "text") %>%
   mutate(chunk = ifelse(str_detect(chunk, "-"), chunk, "10-20"),
          transect = str_squish(transect),
          
-  # north 1 and north 2 labels were swapped on this sheet
+         # north 1 and north 2 labels were swapped on this sheet
          transect = case_when(transect == "north 1" ~ "north 2",
                               transect == "north 2" ~ "north 1",
                               TRUE ~ transect),
@@ -240,3 +243,7 @@ anova(update(m_macro, . ~ . - site), m_macro) # test without site again
 # Save corrected datafiles -----------------------------------------------------
 writexl::write_xlsx(list(micro_long = micro_long, macro_long = macro_long, micro_quadrats = quads),
                     "floral_long_corrected.xlsx")
+
+# Save the R objects so the plotting script can load them without re-running this one.
+# Unlike Excel, an .RData file keeps factor orders (north, intermediate, south).
+save(micro_long, macro_long, quads, chunks, file = "floral_objects.RData")

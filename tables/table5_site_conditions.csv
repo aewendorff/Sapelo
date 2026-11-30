@@ -1,0 +1,4 @@
+"site","dune_height","dist_to_strand_m","wind_walks_ms","temp_walks_C","bloom_cover_pct","bare_sand_pct"
+"north","medium","29, 34",6.1,20.5,40.8,26.9
+"intermediate","high, medium","10, 15",5.3,19.9,19.5,27.1
+"south","short","14.5",4.9,19.7,30.5,44.4

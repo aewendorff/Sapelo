@@ -1,0 +1,22 @@
+"degree","species.strength","d","network","plant","insects"
+5,0.341510689153425,0.169733984068675,"all sites","beach croton",9
+23,11.1528654195273,0.289980428136693,"all sites","camphorweed",427
+31,22.4246744867592,0.227976022392009,"all sites","goldentop",433
+20,8.84566444033939,0.236143201467322,"all sites","narrowleaf silkgrass",160
+1,0.125,0.659870846976723,"all sites","opuntia",1
+1,0.00442477876106195,0,"all sites","purple passionflower",2
+1,0.00221238938053097,0,"all sites","sea oat",1
+2,0.0127387051700047,0.0160049632679333,"all sites","unidentified plant",2
+1,0.0909090909090909,0.607782151203651,"all sites","wax myrtle",1
+2,0.361111111111111,0.457548161723581,"north","beach croton",3
+20,19.6388888888889,0.0705073086988055,"north","narrowleaf silkgrass",160
+4,0.232409336974226,0.123565805372279,"intermediate","beach croton",6
+17,8.2118424879208,0.31578075463326,"intermediate","camphorweed",145
+31,27.3416636680627,0.181880536677148,"intermediate","goldentop",433
+1,0.2,0.699804102688529,"intermediate","opuntia",1
+1,0.00938967136150235,0.0695458057422724,"intermediate","purple passionflower",2
+1,0.00469483568075117,0,"intermediate","unidentified plant",1
+16,15.7593352192362,0.0354614432604804,"south","camphorweed",282
+1,0.00495049504950495,0,"south","sea oat",1
+1,0.0357142857142857,0.372261404260646,"south","unidentified plant",1
+1,0.2,0.696805435561955,"south","wax myrtle",1

@@ -6,12 +6,16 @@
 library(forcats)
 library(tidyverse)
 library(RColorBrewer)
-   # brewer.pal(n = 11, name = "PiYG")
-   # brewer.pal(n = 8, name = "Dark2")
-    
+# brewer.pal(n = 11, name = "PiYG")
+# brewer.pal(n = 8, name = "Dark2")
+
 # Set up ------------------------------------------------------------------
-# Make a folder for figures
-# dir.create("figures", showWarnings = FALSE)
+# Load the cleaned floral objects (micro_long, macro_long, quads, chunks)
+# saved at the end of the cleanup script. Re-run that script only if the raw data change.
+load("floral_objects.RData")
+
+# Make a folder for figures (does nothing if it already exists)
+dir.create("figures", showWarnings = FALSE)
 
 # Set the order these appear in within the figures, otherwise it would be alphabetical
 site_levels <- c("north", "intermediate", "south")
@@ -23,7 +27,7 @@ grasses <- c("sea oat", "hairawn muhly", "prairie cordgrass", "saltgrass",
 
 
 # Set color palettes: flower = warm, grass = cool
-site_cols <- c("north" = "#1874CD", "intermediate" = "#9F79EE", "south" = "#EE3B3B")
+site_cols <- c("north" = "#014c7aff", "intermediate" = "#43b8c2ff", "south" = "#ffad49ff")
 
 species_cols <- c(
   "narrowleaf silkgrass"        = "#8E0152",
@@ -77,12 +81,12 @@ site_summary <- quads_long %>%
 
 bar_graph <- ggplot(site_summary, 
                     aes(site, mean, fill = site)) +
-                    geom_col(width = 0.65) +
-                    geom_errorbar(aes(ymin = mean - se, ymax = mean + se), width = 0.18, linewidth = 0.6) +
-                    facet_wrap(~ measure, scales = "free_y", ncol = 2) +
-                    scale_fill_manual(values = site_cols, guide = "none") +
-                    scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
-                    theme_report
+  geom_col(width = 0.65) +
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se), width = 0.18, linewidth = 0.6) +
+  facet_wrap(~ measure, scales = "free_y", ncol = 2) +
+  scale_fill_manual(values = site_cols, guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
+  theme_report
 
 bar_graph
 ggsave("figures/bars_by_site.png", bar_graph, width = 7.5, height = 6.5, dpi = 300)
@@ -104,14 +108,14 @@ zone <- micro_long %>%
          transect = factor(transect, levels = transect_levels))
 
 cover_transect <- ggplot(zone, aes(mark, cover, fill = group)) +
-                       geom_area(color = "white", linewidth = 0.3) +
-                       facet_wrap(~ transect, ncol = 2) +
-                       scale_fill_manual(values = group_cols) +
-                       scale_x_continuous(expand = c(0, 0)) +
-                       scale_y_continuous(expand = c(0, 0), breaks = c(0, 50, 100)) +
-                       labs(x = "Distance along transect (m)", y = "Cover (%)")+
-                       theme_report +
-                      theme(panel.spacing = unit(1, "lines"))
+  geom_area(color = "white", linewidth = 0.3) +
+  facet_wrap(~ transect, ncol = 2) +
+  scale_fill_manual(values = group_cols) +
+  scale_x_continuous(expand = c(0, 0)) +
+  scale_y_continuous(expand = c(0, 0), breaks = c(0, 50, 100)) +
+  labs(x = "Distance along transect (m)", y = "Cover (%)")+
+  theme_report +
+  theme(panel.spacing = unit(1, "lines"))
 
 cover_transect
 ggsave("figures/transect_cover.png", cover_transect, width = 8, height = 7, dpi = 300)
@@ -184,8 +188,8 @@ ggsave("figures/transect_sp_composition.png", spcomp_transect, width = 8.5, heig
 
 # Species Frequency per site ----------------------------------------------
 n_quads <- quads %>% 
-           count(site, name = "n_quads") %>% 
-           mutate(site = as.character(site))
+  count(site, name = "n_quads") %>% 
+  mutate(site = as.character(site))
 
 freq <- micro_long %>%
   filter(type == "live plant") %>%
@@ -243,9 +247,43 @@ macro_plot <- ggplot(macro_tiles) +
   scale_x_continuous(expand = c(0, 0), breaks = seq(0, 80, 10)) +
   scale_y_continuous(breaks = c(0.45, 1.45), labels = c("right", "left")) +
   guides(fill = guide_legend(nrow = 2)) +
-  labs(x = "Distance along transect (m)")
+  labs(x = "Distance along transect (m)") +
   theme_report +
   theme(axis.line.y = element_blank(), axis.ticks.y = element_blank())
 
 macro_plot
 ggsave("figures/macro_transects_notfinal.png", macro_plot, width = 8, height = 7, dpi = 300)
+
+
+
+
+#  Species Richness -------------------------------------------------------
+
+# Total species per site (bar) and per transect (dots)
+site_total <- micro_long %>%
+  filter(type == "live plant") %>%
+  group_by(site) %>%
+  summarise(Species = n_distinct(species),
+            `Flowering species` = n_distinct(species[flowering %in% TRUE])) %>%
+  pivot_longer(-site, names_to = "measure", values_to = "total") %>%
+  mutate(site = factor(site, levels = site_levels))
+
+transect_total <- micro_long %>%
+  filter(type == "live plant") %>%
+  group_by(site, transect) %>%
+  summarise(Species = n_distinct(species),
+            `Flowering species` = n_distinct(species[flowering %in% TRUE]), .groups = "drop") %>%
+  pivot_longer(-c(site, transect), names_to = "measure", values_to = "total") %>%
+  mutate(site = factor(site, levels = site_levels))
+
+total_rich <- ggplot(site_total, aes(site, total, fill = site)) +
+  geom_col(width = 0.65) +
+  geom_text(aes(label = total), vjust = -0.5, size = 3.6) +
+  facet_wrap(~ measure) +
+  scale_fill_manual(values = site_cols, guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) +
+  labs(x = NULL, y = "Total number of species")+
+  theme_report
+
+total_rich
+ggsave("figures/total_richness_by_site.png", total_rich, width = 7, height = 4.5, dpi = 300)

@@ -1,0 +1,116 @@
+"degree","species.strength","d","network","taxon","insects"
+1,0.0438799076212471,0.215108047951015,"all sites","ailanthus webworm moth",19
+1,0.025,0.325836151169321,"all sites","broken-backed bug",4
+2,0.0148094688221709,0.137647297851807,"all sites","brown-winged striped sweat bee",3
+3,0.268302439004603,0.276005782224608,"all sites","carpenter bee",111
+3,0.0834475785733216,0.142098823740317,"all sites","cellophane bee",31
+3,0.134544951860526,0.19091359144017,"all sites","ceraunus blue",6
+4,1.02802032684122,0.149521761785983,"all sites","cloudless sulphur",8
+5,1.10836078193819,0.0544546328158389,"all sites","common buckeye",95
+2,0.0300555462407581,0.133885183743822,"all sites","common eastern bumble bee",13
+2,0.00859192037470726,0.0820912907031902,"all sites","cousinly fairy bee",2
+1,0.0069284064665127,0.132904708506719,"all sites","eastern leaf-footed bug",3
+3,0.298050878625785,0.0527348793952013,"all sites","eufala skipper",81
+2,0.0367096018735363,0.129489816611417,"all sites","fairy bee (Perdita sp.)",9
+1,0.0023094688221709,0,"all sites","fairy bee (Perdita subgenus Cockerellia)",1
+2,0.0201068129330254,0.118081059700795,"all sites","feather-legged scoliid wasp",7
+3,0.0568488663590981,0.0178974037237293,"all sites","fiery skipper",16
+1,0.00625,0.16399389289648,"all sites","gray hairstreak",1
+2,0.00465138919687816,0,"all sites","great black digger wasp",2
+1,0.0069284064665127,0.132904708506719,"all sites","great golden digger wasp",3
+7,4.01606285369939,0.120409295341511,"all sites","gulf fritillary",452
+1,0.0023094688221709,0,"all sites","leafcutter bee (Megachile sp.)",1
+1,0.0023094688221709,0,"all sites","Leucospis affinis",1
+3,0.0460123802672926,0.0421323682683901,"all sites","little yellow",13
+4,0.469496964127212,0.122575837614783,"all sites","long-tailed skipper",86
+3,0.127374747523916,0.0743897132342964,"all sites","Mexican cactus fly",8
+3,1.02325694598439,0.104703888783751,"all sites","monarch",11
+3,0.0155527783937563,0,"all sites","narrow-headed marsh fly",5
+1,0.0046189376443418,0.11315919902088,"all sites","New World banded thynnid wasp",2
+2,0.0116122472159272,0.03441491733793,"all sites","northern pushback",5
+1,0.00468384074941452,0.115460364101694,"all sites","ornate bella moth",2
+1,0.0023094688221709,0,"all sites","potter wasp (Euodynerus sp.)",1
+1,0.0115473441108545,0.160071878614308,"all sites","red-marked pachodynerus wasp",5
+1,0.00468384074941452,0.115460364101694,"all sites","Samea moth",2
+1,0.0069284064665127,0.132904708506719,"all sites","secondary screwworm fly",3
+2,0.015617681498829,0.105449782303818,"all sites","sweat bee (Lasioglossum sp.)",5
+1,0.0046189376443418,0.11315919902088,"all sites","swift feather-legged fly",2
+1,0.00625,0.16399389289648,"all sites","tropical checkered-skipper",1
+1,0.0254041570438799,0.187955216103965,"all sites","umbrella paper wasp",11
+1,0.00234192037470726,0.0022985204433229,"all sites","unidentified bee",1
+1,0.00234192037470726,0.0022985204433229,"all sites","unidentified dragonfly",1
+1,0.00625,0.16399389289648,"all sites","unidentified small blue-grey lepidopteran",1
+1,0.0023094688221709,0,"all sites","variegated fritillary",1
+1,0.0023094688221709,0,"all sites","yellow-collared scape moth",1
+1,0.025,0,"north","broken-backed bug",4
+1,0.0125,0,"north","brown-winged striped sweat bee",2
+1,0.01875,0,"north","carpenter bee",3
+1,0.01875,0,"north","cellophane bee",3
+2,0.352083333333333,0.117055935926846,"north","ceraunus blue",4
+1,0.01875,0,"north","cloudless sulphur",3
+2,0.766666666666667,0.0425704806817685,"north","common buckeye",18
+1,0.00625,0,"north","cousinly fairy bee",1
+1,0.175,0.00686944443389876,"north","eufala skipper",28
+1,0.025,0,"north","fairy bee (Perdita sp.)",4
+1,0.00625,0,"north","feather-legged scoliid wasp",1
+1,0.03125,0,"north","fiery skipper",5
+1,0.00625,0,"north","gray hairstreak",1
+1,0.23125,0.0113273719656485,"north","gulf fritillary",37
+1,0.025,0,"north","little yellow",4
+1,0.25625,0.0128153861647175,"north","long-tailed skipper",41
+1,0.00625,0,"north","narrow-headed marsh fly",1
+1,0.00625,0,"north","sweat bee (Lasioglossum sp.)",1
+1,0.00625,0,"north","tropical checkered-skipper",1
+1,0.00625,0,"north","unidentified small blue-grey lepidopteran",1
+1,0.0438799076212471,0.084468682184885,"intermediate","ailanthus webworm moth",19
+1,0.0023094688221709,0,"intermediate","brown-winged striped sweat bee",1
+2,0.260874412678187,0.118976173177981,"intermediate","carpenter bee",107
+1,0.0623556581986143,0.0942207410602397,"intermediate","cellophane bee",27
+1,0.00689655172413793,0.180209397045042,"intermediate","ceraunus blue",1
+3,1.01382495819065,0.161141748200601,"intermediate","cloudless sulphur",5
+3,0.410546574287914,0.110270008865711,"intermediate","common buckeye",49
+2,0.0346101775901887,0.0265469002275629,"intermediate","common eastern bumble bee",13
+1,0.00689655172413793,0.180209397045042,"intermediate","cousinly fairy bee",1
+1,0.0069284064665127,0.0518397491809838,"intermediate","eastern leaf-footed bug",3
+2,0.117591781476467,0.0109562882448836,"intermediate","eufala skipper",39
+1,0.0344827586206897,0.290034618856953,"intermediate","fairy bee (Perdita sp.)",5
+1,0.0023094688221709,0,"intermediate","fairy bee (Perdita subgenus Cockerellia)",1
+1,0.0138568129330254,0.0597355879512188,"intermediate","feather-legged scoliid wasp",6
+2,0.0391335510074062,0.020638077812075,"intermediate","fiery skipper",9
+2,0.00920602054630883,0,"intermediate","great black digger wasp",2
+1,0.0069284064665127,0.0518397491809838,"intermediate","great golden digger wasp",3
+5,3.35878792705264,0.0559883601999771,"intermediate","gulf fritillary",213
+1,0.0023094688221709,0,"intermediate","leafcutter bee (Megachile sp.)",1
+1,0.0023094688221709,0,"intermediate","Leucospis affinis",1
+1,0.0046189376443418,0.0264576719044274,"intermediate","little yellow",2
+3,0.252021448859866,0.0269721707938195,"intermediate","long-tailed skipper",32
+3,0.182801093679488,0.0658737751440581,"intermediate","Mexican cactus fly",6
+2,0.0184438958349924,0.00079523213556076,"intermediate","monarch",6
+1,0.0046189376443418,0.0264576719044274,"intermediate","narrow-headed marsh fly",2
+1,0.0046189376443418,0.0264576719044274,"intermediate","New World banded thynnid wasp",2
+2,0.0207215099147886,0.00973909203264655,"intermediate","northern pushback",5
+1,0.00689655172413793,0.180209397045042,"intermediate","ornate bella moth",1
+1,0.0023094688221709,0,"intermediate","potter wasp (Euodynerus sp.)",1
+1,0.0115473441108545,0.0593732823390993,"intermediate","red-marked pachodynerus wasp",5
+1,0.0137931034482759,0.224512763245617,"intermediate","Samea moth",2
+1,0.0069284064665127,0.0518397491809838,"intermediate","secondary screwworm fly",3
+1,0.0046189376443418,0.0264576719044274,"intermediate","swift feather-legged fly",2
+1,0.0254041570438799,0.0726153143814007,"intermediate","umbrella paper wasp",11
+1,0.0023094688221709,0,"intermediate","variegated fritillary",1
+1,0.0023094688221709,0,"intermediate","yellow-collared scape moth",1
+1,0.00354609929078014,0,"south","carpenter bee",1
+1,0.00354609929078014,0,"south","cellophane bee",1
+1,0.00354609929078014,0,"south","ceraunus blue",1
+2,1.09574468085106,0.0205310321075454,"south","common buckeye",28
+1,0.049645390070922,0,"south","eufala skipper",14
+1,0.00709219858156028,0,"south","fiery skipper",2
+2,1.71276595744681,0.0189242800165036,"south","gulf fritillary",202
+1,0.024822695035461,0,"south","little yellow",7
+1,0.0460992907801418,0,"south","long-tailed skipper",13
+1,0.00709219858156028,0,"south","Mexican cactus fly",2
+2,1.01418439716312,0.155730636978363,"south","monarch",5
+1,0.00709219858156028,0,"south","narrow-headed marsh fly",2
+1,0.00354609929078014,0,"south","ornate bella moth",1
+1,0.0141843971631206,0,"south","sweat bee (Lasioglossum sp.)",4
+1,0.00354609929078014,0,"south","unidentified bee",1
+1,0.00354609929078014,0,"south","unidentified dragonfly",1
