@@ -1,8 +1,8 @@
 #################
 ### 02 Models ###
 #################
-# Parts A-D: sea-to-inland questions (use transect sections or quadrats, with distance)
-# Parts E-G: site questions (use the raw records: whole walks, sweeps)
+# Parts A-D: sea-to-inland questions (uses transect sections or quadrats, with distance)
+# Parts E-G: site questions (uses the raw records: whole walks, sweeps)
 
 # Packages ---------------------------------------------------------------------
 library(tidyverse)
