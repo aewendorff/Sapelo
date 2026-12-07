@@ -13,6 +13,8 @@ library(glmmTMB)
 library(emmeans)
 library(vegan)
 library(ggrepel)
+library(multcomp)
+library(multcompView)
 
 load("pollinator_objects.RData")
 dir.create("figures/paper", recursive = TRUE, showWarnings = FALSE)
@@ -358,3 +360,56 @@ for (s in site_levels) {
          width = 3 + 0.3 * nrow(taxon_order), height = 3.2 + 0.4 * nrow(plant_order),
          dpi = 300, bg = "white", limitsize = FALSE)
 }
+
+
+# ===============================================================================
+# Figure 5. Bare sand and in-bloom flowering cover by site (mean +/- SE per quadrat)
+# ===============================================================================
+
+# 5a. Do the sites differ? (the same site models as Part E of 02_pollinator_models.R)
+m_sand_site   <- glmmTMB(bare_sand / 100 ~ site + (1 | transect),
+                         family = ordbeta, data = quadrats)
+m_flower_site <- glmmTMB(bloom_cover / 100 ~ site + (1 | transect),
+                         family = ordbeta, data = quadrats)
+
+# 5b. Letters from the Tukey comparisons: sites that share a letter are not different
+# Tukey-adjusted p-values for each pair of sites
+sand_pairs   <- as.data.frame(pairs(emmeans(m_sand_site,   ~ site)))
+flower_pairs <- as.data.frame(pairs(emmeans(m_flower_site, ~ site)))
+
+# multcompLetters wants the p-values named like "north-intermediate" (no spaces)
+sand_p   <- setNames(sand_pairs$p.value,   gsub(" - ", "-", sand_pairs$contrast))
+flower_p <- setNames(flower_pairs$p.value, gsub(" - ", "-", flower_pairs$contrast))
+
+# turn the p-values into letters (p < 0.05 = different letters)
+sand_letters   <- multcompView::multcompLetters(sand_p)$Letters
+flower_letters <- multcompView::multcompLetters(flower_p)$Letters
+
+fig5_letters <- bind_rows(
+  data.frame(measure = "Bare sand (%)",                site = names(sand_letters),   letter = sand_letters),
+  data.frame(measure = "In-bloom flowering cover (%)", site = names(flower_letters), letter = flower_letters))
+fig5_letters                                      # look at the letters
+
+# 5c. Mean and standard error of the quadrats at each site
+fig5_data <- quadrats %>%
+  select(site, `Bare sand (%)` = bare_sand, `In-bloom flowering cover (%)` = bloom_cover) %>%
+  pivot_longer(-site, names_to = "measure") %>%
+  group_by(site, measure) %>%
+  summarise(mean = mean(value),
+            se   = sd(value) / sqrt(n()), .groups = "drop") %>%
+  left_join(fig5_letters, by = c("site", "measure")) %>%
+  mutate(site = factor(site, levels = site_levels))
+
+# 5d. Draw it (same style as the bar graph in plant_plots.R)
+fig5 <- ggplot(fig5_data, aes(site, mean, fill = site)) +
+  geom_col(width = 0.65) +
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se), width = 0.18, linewidth = 0.6) +
+  geom_text(aes(y = mean + se, label = letter), vjust = -0.7, size = 4) +   # letter above each error bar
+  facet_wrap(~ measure, scales = "free_y", ncol = 2) +
+  scale_fill_manual(values = site_cols, guide = "none") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(x = "Site", y = "Mean per quadrat (%)") +
+  theme_report
+
+fig5
+ggsave("figures/paper/fig5_sand_flowers_by_site.png", fig5, width = 7, height = 3.6, dpi = 300)

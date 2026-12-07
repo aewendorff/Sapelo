@@ -11,6 +11,8 @@
 # Run once with gulf fritillaries and once without
 # (with drop_gulf_fritillary = TRUE in 01, both versions are without them).
 
+library(iNEXT)
+
 # insects of each taxon at each site (walks)
 site_counts <- poll %>% count(site, sci_name, wt = quantity)
 
@@ -43,3 +45,4 @@ table_shannon <- bind_rows(div_all  %>% mutate(gulf_fritillary = "included"),
   select(gulf_fritillary, site, insects_rarefied_to, coverage, richness, shannon_H, evenness_J)
 table_shannon
 write.csv(table_shannon, "tables/table7_shannon_diversity.csv", row.names = FALSE)
+
