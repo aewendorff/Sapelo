@@ -3,9 +3,11 @@
 ##############################
 # The main figures for the paper:
 #   Figure 1. Bare sand, flowering cover, insects and insect taxa vs distance to sea
-#   Figure 2. Insect groups vs distance to sea (insects and taxa per walk)
+#   Figure 2. Insect community make-up along the sea-to-inland gradient (stacked % bars)
 #   Figure 3. Who visits which flowers: one web per site
 #   Figure 4. Interaction matrix per site (in-bloom plants, number of insects in each cell)
+#   Figure 5. Bare sand and in-bloom flowering cover by site (mean +/- SE, Tukey letters)
+# Needs pollinator_objects.RData (made by 1_data_cleanup.R)
 
 # Packages ---------------------------------------------------------------------
 library(tidyverse)
@@ -13,8 +15,7 @@ library(glmmTMB)
 library(emmeans)
 library(vegan)
 library(ggrepel)
-library(multcomp)
-library(multcompView)
+# multcomp is not loaded: it would hide dplyr's select(). multcompView is used as multcompView:: below.
 
 load("pollinator_objects.RData")
 dir.create("figures/paper", recursive = TRUE, showWarnings = FALSE)
@@ -28,7 +29,7 @@ p_text <- function(p) ifelse(p < 0.001, "p < 0.001", paste("p =", sprintf("%.3f"
 # Figure 1. Bare sand, flowering cover, insects and taxa vs distance to sea
 # ===============================================================================
 
-# 1a. Models: one slope per site (the same models as in 02_pollinator_models.R) ----
+# 1a. Models: one slope per site (the same models as in 2_models.R) -----------------
 # Bare sand and flowering cover: one row per floral quadrat
 m_sand_x   <- glmmTMB(bare_sand / 100 ~ dist10 * site + (1 | transect),
                       family = ordbeta, data = quadrats)
@@ -47,10 +48,10 @@ flower_slope <- as.data.frame(test(emtrends(m_flower_x, ~ site, var = "dist10"))
 abund_slope  <- as.data.frame(test(emtrends(m_abund_x,  ~ site, var = "dist10")))
 rich_slope   <- as.data.frame(test(emtrends(m_rich_x,   ~ site, var = "dist10")))
 
-# 1c. One table of labels for every panel ---------------------------------------------
-# exp(slope) = how many times the value changes for every 10 m farther from the sea:
-#   insects and taxa: x1.5 = 1.5 times as many insects per 10 m
-#   cover (beta model): the odds of cover change by that much per 10 m
+# 1c. One table of labels for every panel (the label is the p-value) -------------------
+# change = exp(slope) = how many times the value changes for every 10 m farther from the sea
+#   (insects and taxa: x1.5 = 1.5 times as many per 10 m; cover: the odds change that much).
+#   Not drawn on the figure, but handy for the text.
 fig1_stats <- bind_rows(
   data.frame(measure = "Bare sand (%)",        site = sand_slope$site,   change = exp(sand_slope$dist10.trend),   p = sand_slope$p.value,   unit = "odds "),
   data.frame(measure = "Flowering cover (%)",  site = flower_slope$site, change = exp(flower_slope$dist10.trend), p = flower_slope$p.value, unit = "odds "),
@@ -59,7 +60,7 @@ fig1_stats <- bind_rows(
   mutate(label = p_text(p))
 fig1_stats                                       # look at the numbers
 
-# 1e. Points: the two transects at each site averaged at each distance -------------
+# 1d. Points: the two transects at each site averaged at each distance -------------
 # (the transects at a site line up on 5 m steps, so no binning is needed)
 floral_pts <- quadrats %>%
   group_by(site, dist_to_sea_m) %>%
@@ -75,7 +76,7 @@ insect_pts <- sub %>%
 
 fig1_pts <- bind_rows(floral_pts, insect_pts)
 
-# 1f. Lines: model predictions (averaged over walk days), with 95% confidence bands --
+# 1e. Lines: model predictions (averaged over walk days), with 95% confidence bands --
 dist_grid <- list(dist10 = seq(1, 11, by = 0.1))     # 10 m to 110 m
 
 sand_line   <- as.data.frame(emmeans(m_sand_x,   ~ dist10 | site, at = dist_grid, type = "response")) %>%
@@ -100,7 +101,7 @@ fig1_lines <- bind_rows(sand_line, flower_line, abund_line, rich_line) %>%
   left_join(fig1_stats %>% select(site, measure, p), by = c("site", "measure")) %>%
   mutate(significant = ifelse(p < 0.05, "yes", "no"))
 
-# 1g. Same panel order everywhere ---------------------------------------------------
+# 1f. Same panel order everywhere ---------------------------------------------------
 measure_levels <- c("Bare sand (%)", "Flowering cover (%)", "Insects per walk", "Insect taxa per walk")
 fig1_pts$measure   <- factor(fig1_pts$measure,   levels = measure_levels)
 fig1_lines$measure <- factor(fig1_lines$measure, levels = measure_levels)
@@ -109,7 +110,7 @@ fig1_pts$site      <- factor(fig1_pts$site,      levels = site_levels)
 fig1_lines$site    <- factor(fig1_lines$site,    levels = site_levels)
 fig1_stats$site    <- factor(fig1_stats$site,    levels = site_levels)
 
-# 1h. Draw it -----------------------------------------------------------------------
+# 1g. Draw it -----------------------------------------------------------------------
 fig1 <- ggplot(fig1_pts, aes(dist_to_sea_m, value, color = site, fill = site)) +
   geom_ribbon(data = fig1_lines, aes(ymin = lower, ymax = upper), alpha = 0.15, color = NA) +
   geom_line(data = fig1_lines, aes(linetype = significant), linewidth = 1) +
@@ -132,94 +133,86 @@ fig1 <- ggplot(fig1_pts, aes(dist_to_sea_m, value, color = site, fill = site)) +
 fig1
 ggsave("figures/paper/fig1_gradient_by_site.png", fig1, width = 10, height = 10, dpi = 300)
 
-
 # ===============================================================================
-# Figure 2. Insect groups along the distance-to-sea gradient
+# Figure 2. Insect community make-up along the sea-to-inland gradient (stacked % bars)
 # ===============================================================================
 
-# 2a. Insects and taxa of each group in each section on each walk -------------------
-group_walk <- located %>%
-  group_by(date, transect, seg_start, group) %>%
-  summarise(insects = sum(quantity),
-            taxa    = n_distinct(sci_name), .groups = "drop") %>%
-  left_join(sub %>% distinct(date, transect, seg_start, site, dist_to_sea_m),
-            by = c("date", "transect", "seg_start"))
+bin_width   <- 10                                 # metres per bar
+min_insects <- 5                                  # bands with fewer insects are not drawn
 
-# 2b. Average per walk at each distance (both transects) ---------------------------
-# divide by the number of section-walks at that distance, so sections with no insects count as 0
-n_section_walks <- sub %>% count(site, dist_to_sea_m, name = "n_walks")
+# 2a. Each insect gets its distance to sea, its 10 m band and a bar category -----------
+insect_bands <- located %>%
+  left_join(sections %>% select(site, transect, seg_start, dist_to_sea_m),
+            by = c("site", "transect", "seg_start")) %>%
+  mutate(band_mid = floor(dist_to_sea_m / bin_width) * bin_width + bin_width / 2,   # 34 m -> bar at 35
+         category = case_when(sci_name == "Dione vanillae" ~ "gulf fritillary",
+                              group == "butterfly"          ~ "other butterflies",
+                              TRUE                          ~ as.character(group)))
 
-group_totals <- group_walk %>%
-  group_by(site, dist_to_sea_m, group) %>%
-  summarise(insects = sum(insects), taxa = sum(taxa), .groups = "drop")
+# the six insect groups, with butterflies drawn in two shades
+category_levels <- c("gulf fritillary", "other butterflies", "moth", "bee", "wasp", "fly", "other")
+category_cols   <- c("gulf fritillary"   = adjustcolor(group_cols[["butterfly"]], alpha.f = 0.3),
+                     "other butterflies" = group_cols[["butterfly"]],
+                     group_cols[c("moth", "bee", "wasp", "fly", "other")])
 
-# every distance at every site x every group, with 0 where that group wasn't seen
-fig2_data <- n_section_walks %>%
-  crossing(group = factor(group_levels, levels = group_levels)) %>%
-  left_join(group_totals, by = c("site", "dist_to_sea_m", "group")) %>%
-  mutate(insects = replace_na(insects, 0),
-         taxa    = replace_na(taxa, 0)) %>%
-  mutate(`Insects per walk`     = insects / n_walks,
-         `Insect taxa per walk` = taxa / n_walks) %>%
-  # drop groups never seen at a site (they would be a flat line at 0)
-  group_by(site, group) %>%
-  filter(sum(insects) > 0) %>%
+# 2b. % of insects in each category in each band (all walks, both transects) ---------
+fig2_data <- insect_bands %>%
+  count(site, band_mid, category, wt = quantity, name = "insects") %>%
+  group_by(site, band_mid) %>%
+  mutate(total   = sum(insects),
+         percent = 100 * insects / total) %>%
   ungroup() %>%
-  select(site, dist_to_sea_m, group, `Insects per walk`, `Insect taxa per walk`) %>%
-  pivot_longer(c(`Insects per walk`, `Insect taxa per walk`), names_to = "measure") %>%
-  mutate(measure = factor(measure, levels = c("Insects per walk", "Insect taxa per walk")))
+  filter(total >= min_insects) %>%
+  mutate(site     = factor(site, levels = site_levels),
+         category = factor(category, levels = category_levels))
 
-# 2c. Does the make-up change with distance at each site? (PERMANOVA within each site)
-# Insects row: make-up by group (butterfly, bee, ...); taxa row: make-up by taxon.
-# Sections with 5+ insects only (as in 02_pollinator_models.R).
-set.seed(1)                                   # same permutation p-values every run
+# 2c. PERMANOVA on the mix of insect groups -------------------------------------------
+# insect groups in each 5 m section (4 walks together); sections with 5+ insects
+comm_sections <- insect_bands %>%
+  count(site, transect, seg_start, dist_to_sea_m, group, wt = quantity) %>%
+  pivot_wider(names_from = group, values_from = n, values_fill = 0) %>%
+  filter(rowSums(across(any_of(names(group_cols)))) >= 5)
+
+# counts -> proportions, so the test is about the mix (what the bars show), not how many
+comm_prop <- decostand(select(comm_sections, any_of(names(group_cols))), "total")
+
+# all sites: do sites differ, does the mix change inland, and does that change differ by site?
+set.seed(1)
+perm_fig2 <- adonis2(sqrt(comm_prop) ~ site * dist_to_sea_m, data = comm_sections,
+                     permutations = 999, by = "terms")
+perm_fig2                                         # report these in the text / figure legend
+
+# within each site: does the mix change with distance? (labels on the panels)
 fig2_stats <- data.frame()
 for (s in site_levels) {
-  keep_g <- env_groups$site == s
-  perm_g <- adonis2(sqrt(comm_groups[keep_g, ]) ~ dist_to_sea_m,
-                    data = env_groups[keep_g, ], permutations = 999)
-  
-  keep_t <- env_taxa$site == s
-  comm_s <- comm_taxa[keep_t, ]
-  comm_s <- comm_s[, colSums(comm_s) > 0]                  # taxa seen at this site
-  perm_t <- adonis2(sqrt(comm_s) ~ dist_to_sea_m,
-                    data = env_taxa[keep_t, ], permutations = 999)
-  
-  fig2_stats <- rbind(fig2_stats,
-                      data.frame(site    = s,
-                                 measure = c("Insects per walk", "Insect taxa per walk"),
-                                 r2      = c(perm_g$R2[1], perm_t$R2[1]),
-                                 p       = c(perm_g$`Pr(>F)`[1], perm_t$`Pr(>F)`[1]),
-                                 n       = sum(keep_g)))
+  keep <- comm_sections$site == s
+  set.seed(1)
+  perm_s <- adonis2(sqrt(comm_prop[keep, ]) ~ dist_to_sea_m, data = comm_sections[keep, ],
+                    permutations = 999)
+  fig2_stats <- rbind(fig2_stats, data.frame(site = s, r2 = perm_s$R2[1], p = perm_s$`Pr(>F)`[1]))
 }
 fig2_stats <- fig2_stats %>%
-  mutate(p_label  = p_text(p),
-         r2_label = paste0("R^2 == '", sprintf("%.2f", r2), "'"),
-         site    = factor(site, levels = site_levels),
-         measure = factor(measure, levels = c("Insects per walk", "Insect taxa per walk")))
-fig2_stats                                       # look at the numbers
+  mutate(label = paste0("R\u00b2 = ", sprintf("%.2f", r2), ", ", p_text(p)),
+         site  = factor(site, levels = site_levels))
+fig2_stats
 
-# 2d. Draw it: one colored line of points per insect group --------------------------
-fig2 <- ggplot(fig2_data, aes(dist_to_sea_m, value, color = group)) +
-  geom_line(linewidth = 0.7, alpha = 0.8) +
-  geom_point(size = 1.8) +
-  geom_text(data = fig2_stats, aes(x = Inf, y = Inf, label = p_label), inherit.aes = FALSE,
-            hjust = 1.08, vjust = 1.3, size = 3.2, color = "grey20") +
-  geom_text(data = fig2_stats, aes(x = Inf, y = Inf, label = r2_label), inherit.aes = FALSE,
-            parse = TRUE, hjust = 1.08, vjust = 2.3, size = 3.2, color = "grey20") +
-  facet_grid(measure ~ site, scales = "free", switch = "y") +
-  scale_color_manual(values = group_cols) +
-  scale_y_continuous(expand = expansion(mult = c(0.05, 0.3))) +
-  scale_x_continuous(expand = expansion(mult = 0.04)) +
-  labs(x = "Distance to sea (m)", y = NULL) +
+# 2d. Draw it ---------------------------------------------------------------------------
+fig2 <- ggplot(fig2_data, aes(band_mid, percent, fill = category)) +
+  geom_col(width = bin_width * 0.85, position = position_stack(reverse = TRUE),
+           color = "white", linewidth = 0.3) +          # thin white line between groups
+  geom_text(data = fig2_stats, aes(x = Inf, y = 106, label = label), inherit.aes = FALSE,
+            hjust = 1.05, size = 3.1, color = "grey20") +
+  facet_wrap(~ site, scales = "free_x") +
+  scale_fill_manual(values = category_cols, name = NULL) +
+  scale_y_continuous(breaks = seq(0, 100, 25), limits = c(0, 111), expand = c(0, 0)) +
+  scale_x_continuous(breaks = seq(0, 120, 20)) +
+  labs(x = "Distance to sea (m)", y = "Insects (%)") +
   theme_report +
-  theme(strip.placement = "outside", strip.text.y.left = element_text(angle = 90),
-        panel.grid.minor = element_blank()) +
-  guides(color = guide_legend(nrow = 1))
+  theme(panel.grid.major.x = element_blank(), panel.grid.minor = element_blank()) +
+  guides(fill = guide_legend(nrow = 1))
 
 fig2
-ggsave("figures/paper/fig2_groups_by_distance.png", fig2, width = 10, height = 6.5, dpi = 300)
-
+ggsave("figures/paper/fig2_composition_by_distance.png", fig2, width = 10, height = 4.3, dpi = 300)
 
 # ===============================================================================
 # Figure 3. Who visits which flowers: one web per site (in-bloom plants only)
@@ -366,7 +359,7 @@ for (s in site_levels) {
 # Figure 5. Bare sand and in-bloom flowering cover by site (mean +/- SE per quadrat)
 # ===============================================================================
 
-# 5a. Do the sites differ? (the same site models as Part E of 02_pollinator_models.R)
+# 5a. Do the sites differ? (the same site models as Part E of 2_models.R)
 m_sand_site   <- glmmTMB(bare_sand / 100 ~ site + (1 | transect),
                          family = ordbeta, data = quadrats)
 m_flower_site <- glmmTMB(bloom_cover / 100 ~ site + (1 | transect),
@@ -397,6 +390,7 @@ fig5_data <- quadrats %>%
   group_by(site, measure) %>%
   summarise(mean = mean(value),
             se   = sd(value) / sqrt(n()), .groups = "drop") %>%
+  mutate(site = as.character(site)) %>%            # match the site names in fig5_letters
   left_join(fig5_letters, by = c("site", "measure")) %>%
   mutate(site = factor(site, levels = site_levels))
 

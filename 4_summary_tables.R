@@ -2,7 +2,7 @@
 ### 04 Summary tables ###
 #########################
 # Descriptive tables (no models). Saved as .csv files in the "tables" folder.
-# Needs pollinator_objects.RData (made by 01_pollinator_data.R)
+# Needs pollinator_objects.RData (made by 1_data_cleanup.R)
 
 # Packages ---------------------------------------------------------------------
 library(tidyverse)
@@ -106,7 +106,7 @@ write.csv(table_unique, "tables/table3_unique_taxa_by_site.csv", row.names = FAL
 # ===============================================================================
 # Table 4. Flowers and bare sand for each transect (floral quadrats)
 # ===============================================================================
-# in-bloom species = the in_bloom list set in 01_pollinator_data.R
+# in-bloom species = the in_bloom list set in 1_data_cleanup.R
 bloom_species <- micro_long %>%
   filter(species %in% in_bloom, cover > 0) %>%
   group_by(transect) %>%
